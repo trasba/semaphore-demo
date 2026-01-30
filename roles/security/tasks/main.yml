@@ -6,10 +6,11 @@
     state: present
     key: "https://github.com/{{ github_user | default('trasba') }}.keys"
 
-# 2. PRE-FLIGHT SAFETY CHECK (Native Ansible Slurp)
+# 2. PRE-FLIGHT SAFETY CHECK
 - name: Read authorized_keys content
   ansible.builtin.slurp:
-    path: "~/.ssh/authorized_keys"
+    # Use the same variable you used in the import task
+    path: "~{{ ansible_user }}/.ssh/authorized_keys"
   register: keys_encoded
 
 - name: Verify authorized_keys contains active keys
@@ -26,9 +27,18 @@
     line: "{{ item.line }}"
     state: present
   loop:
-    - { regexp: "^(#)*PasswordAuthentication", line: "PasswordAuthentication no" }
-    - { regexp: "^(#)*KbdInteractiveAuthentication", line: "KbdInteractiveAuthentication no" }
-    - { regexp: "^(#)*ChallengeResponseAuthentication", line: "ChallengeResponseAuthentication no" }
+    - {
+        regexp: "^(#)*PasswordAuthentication",
+        line: "PasswordAuthentication no",
+      }
+    - {
+        regexp: "^(#)*KbdInteractiveAuthentication",
+        line: "KbdInteractiveAuthentication no",
+      }
+    - {
+        regexp: "^(#)*ChallengeResponseAuthentication",
+        line: "ChallengeResponseAuthentication no",
+      }
     - { regexp: "^(#)*UsePAM", line: "UsePAM no" }
     - { regexp: "^(#)*PubkeyAuthentication", line: "PubkeyAuthentication yes" }
   notify: Restart ssh
@@ -74,7 +84,10 @@
     msg: "SECURITY ALERT: {{ item.error }}"
   when: "item.check in (sshd_runtime.stdout | lower)"
   loop:
-    - { check: "passwordauthentication yes", error: "Password Auth is still active!" }
+    - {
+        check: "passwordauthentication yes",
+        error: "Password Auth is still active!",
+      }
     - { check: "usepam yes", error: "PAM is still active!" }
     - { check: "pubkeyauthentication no", error: "Pubkey Auth is DISABLED!" }
 
