@@ -10,7 +10,7 @@
         value: '2'
         state: present
         reload: yes
-      loop: "{{ ansible_interfaces | select('match', '^(eth|en|wlan|wl)') | list + ['all', 'default'] }}"
+      loop: "{{ ansible_facts['interfaces'] | select('match', '^(eth|en|wlan|wl)') | list + ['all', 'default'] }}"
       ignore_errors: yes
 
     - name: Create a persistent sysctl file for IPv6 Docker compatibility
@@ -30,4 +30,4 @@
 
   handlers:
     - name: restart sysctl
-      ansible.builtin.command: sysctl --system
+      ansible.builtin.command: /usr/sbin/sysctl --system

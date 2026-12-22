@@ -16,7 +16,7 @@
 - name: Verify authorized_keys contains active keys
   ansible.builtin.fail:
     msg: "SAFETY ABORT: No active SSH keys found in ~/.ssh/authorized_keys! Check GitHub user variable."
-  when: "'ssh-' not in (keys_encoded.content | b64decode)"
+  when: "'ssh-' not in (keys_encoded.content | b64decode) and 'ecdsa-' not in (keys_encoded.content | b64decode)"
 
 # 3. HARDEN MAIN CONFIG
 - name: Harden main sshd_config
